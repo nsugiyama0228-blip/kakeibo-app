@@ -938,13 +938,32 @@ async function sha256(str) {
   return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+const DEFAULT_USER_NAMES = { user1: 'ユーザー1', user2: 'ユーザー2' };
+// 名前として使える形にそろえる（文字以外・空は使わない。長さは設定画面と同じ20文字まで）
+function cleanUserName(v) {
+  if (typeof v !== 'string') return '';
+  return v.trim().slice(0, 20);
+}
+
 function normalizeData(d) {
   if (!d || typeof d !== 'object') d = {};
   if (!d.users || typeof d.users !== 'object') d.users = {};
   if (!d.users.user1 || typeof d.users.user1 !== 'object') d.users.user1 = {};
   if (!d.users.user2 || typeof d.users.user2 !== 'object') d.users.user2 = {};
-  if (!d.users.user1.name) d.users.user1.name = 'ユーザー1';
-  if (!d.users.user2.name) d.users.user2.name = 'ユーザー2';
+  // 表示名は userNames に持ち、同期で相手にも届ける（PINは同期しない）
+  if (!d.userNames || typeof d.userNames !== 'object' || Array.isArray(d.userNames)) d.userNames = {};
+  ['user1', 'user2'].forEach(uid => {
+    let n = cleanUserName(d.userNames[uid]);
+    if (!n) n = cleanUserName(d.users[uid].name);
+    if (!n) n = DEFAULT_USER_NAMES[uid];
+    d.userNames[uid] = n;
+    d.users[uid].name = n;
+  });
+  // 名前の更新時刻は fieldTs とは別に持つ（古い版のアプリが fieldTs を丸ごと比べるので、そこに混ぜると送り直しが続く）
+  if (!d.userNamesTs || typeof d.userNamesTs !== 'object' || Array.isArray(d.userNamesTs)) d.userNamesTs = {};
+  Object.keys(d.userNamesTs).forEach(k => {
+    if ((k !== 'user1' && k !== 'user2') || typeof d.userNamesTs[k] !== 'number' || !Number.isFinite(d.userNamesTs[k])) delete d.userNamesTs[k];
+  });
   if (!d.users.user1.pin)  d.users.user1.pin  = DEFAULT_PIN;
   if (!d.users.user2.pin)  d.users.user2.pin  = DEFAULT_PIN;
   if (!Array.isArray(d.transactions)) d.transactions = [];
@@ -1036,6 +1055,13 @@ function saveData(d, opts) {
     SYNC_FIELDS.forEach(f => {
       if (JSON.stringify(d[f] ?? null) !== JSON.stringify(prev[f] ?? null)) d.fieldTs[f] = now;
     });
+    ['user1', 'user2'].forEach(uid => {
+      const cur = d.userNames && d.userNames[uid];
+      if (cur !== prev.userNames[uid]) {
+        if (!d.userNamesTs || typeof d.userNamesTs !== 'object') d.userNamesTs = {};
+        d.userNamesTs[uid] = now;
+      }
+    });
     const prevTx = new Map(prev.transactions.map(t => [t.id, txBody(t)]));
     (d.transactions || []).forEach(t => {
       if (prevTx.get(t.id) !== txBody(t)) t.updatedAt = now;
@@ -1108,6 +1134,23 @@ function refreshUserButtons() {
   ['user1', 'user2'].forEach(uid => {
     const btn = document.getElementById('btn-' + uid);
     if (btn) btn.textContent = '👤 ' + data.users[uid].name;
+  });
+}
+// 同期で相手の付けた名前が届いた時に、画面に出ている名前を入れ替える
+function refreshUserNames() {
+  refreshUserButtons();
+  const data = getData();
+  const label = document.getElementById('current-user-label');
+  if (label && isAppVisible()) label.textContent = data.users[currentUser].name;
+  ['user1', 'user2'].forEach(uid => {
+    const titleEl = document.getElementById('user-title-' + uid);
+    if (titleEl) titleEl.textContent = (uid === 'user1' ? '👤 ユーザー1' : '👤 ユーザー2') + '（現在: ' + data.users[uid].name + '）';
+    const input = document.getElementById('name-' + uid);
+    // 打ちかけ（保存前に書き換えた欄）は上書きしない
+    if (input && document.activeElement !== input && input.value === input.defaultValue) {
+      input.value = data.users[uid].name;
+      input.defaultValue = data.users[uid].name;
+    }
   });
 }
 function restoreLastUser() {
@@ -1634,7 +1677,11 @@ function updateUserName(uid) {
   if (!name) { msg.className = 'msg-area text-danger'; msg.textContent = '名前を入力してください'; return; }
   const data = getData();
   data.users[uid].name = name;
+  data.userNames[uid] = name;
   saveData(data);
+  schedulePush(); // 同期がつながっていれば相手のスマホにも名前を届ける
+  const nameInput = document.getElementById('name-' + uid);
+  if (nameInput) { nameInput.value = name; nameInput.defaultValue = name; }
   msg.className = 'msg-area text-success'; msg.textContent = '名前を変更しました';
   // タイトルのみ更新（再描画するとメッセージが即消えるため）
   const label = uid === 'user1' ? '👤 ユーザー1' : '👤 ユーザー2';
@@ -2090,6 +2137,7 @@ function syncPayload(d) {
     transactions: d.transactions, budgets: d.budgets, deletedIds: d.deletedIds,
     categories: d.categories, catIcons: d.catIcons, weekStart: d.weekStart,
     weekBudgetOverrides: d.weekBudgetOverrides, customWeekStarts: d.customWeekStarts ?? null,
+    userNames: d.userNames, userNamesTs: d.userNamesTs || {},
     fieldTs: d.fieldTs || {}
   };
 }
@@ -2190,6 +2238,7 @@ function isAppVisible() {
 
 async function syncAndRender() {
   const res = await syncNow();
+  if (res.changed) refreshUserNames();
   if (res.changed && isAppVisible()) {
     updateCategorySelect(true); // 相手がカテゴリを増やした・消した時に記録欄のボタンも合わせる
     renderAll({ fromSync: true });
@@ -2247,6 +2296,33 @@ function mergeRemoteData(remote) {
     if (!(f in remote) || !isValidSyncField(f, remote[f])) return;
     const rt = rts[f] || 0, lt = local.fieldTs[f] || 0;
     if (rt >= lt) { local[f] = remote[f]; local.fieldTs[f] = rt; }
+  });
+
+  // 名前：人ごとに新しい方を採用。ただし「ユーザー1」などの最初の名前で、付けた名前を消さない
+  const rNames = (remote.userNames && typeof remote.userNames === 'object' && !Array.isArray(remote.userNames)) ? remote.userNames : {};
+  const rNameTs = (remote.userNamesTs && typeof remote.userNamesTs === 'object' && !Array.isArray(remote.userNamesTs)) ? remote.userNamesTs : {};
+  const lNameTs = local.userNamesTs;
+  ['user1', 'user2'].forEach(uid => {
+    const rv = cleanUserName(rNames[uid]);
+    const lv = local.userNames[uid];
+    const rt = (typeof rNameTs[uid] === 'number' && Number.isFinite(rNameTs[uid])) ? rNameTs[uid] : 0;
+    const lt = lNameTs[uid] || 0;
+    // 同じ名前なら時刻だけ新しい方にそろえる（そろえないと毎回送り直しになる）
+    if (rv && rv === lv) {
+      if (uid in rNameTs || uid in lNameTs) lNameTs[uid] = Math.max(rt, lt);
+      return;
+    }
+    if (!rv) return;
+    // 一度も名前を付けていない「ユーザー1」などは、付けた名前で上書きしない／付けた名前に負ける
+    // （わざと「ユーザー1」に戻して保存した時は時刻があるので、ふつうに新しい方が勝つ）
+    const rUnset = rv === DEFAULT_USER_NAMES[uid] && !(uid in rNameTs);
+    const lUnset = lv === DEFAULT_USER_NAMES[uid] && !(uid in lNameTs);
+    if (rUnset) return;
+    if (lUnset || rt >= lt) {
+      local.userNames[uid] = rv;
+      local.users[uid].name = rv;
+      lNameTs[uid] = Math.max(rt, lt);
+    }
   });
 
   const merged = normalizeData(local);
@@ -2390,7 +2466,10 @@ async function manualSync() {
 function exportData() {
   const data = getData();
   // バックアップには記録と予算・カテゴリだけを入れる（ユーザー名・PINの情報は入れない）
-  const json = JSON.stringify(syncPayload(data), null, 2);
+  const payload = syncPayload(data);
+  delete payload.userNames;
+  delete payload.userNamesTs;
+  const json = JSON.stringify(payload, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');

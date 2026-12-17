@@ -1,4 +1,4 @@
-const CACHE = 'kakeibo-v15';
+const CACHE = 'kakeibo-v16';
 const ASSETS = [
   './',
   './index.html',
