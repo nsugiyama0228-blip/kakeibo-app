@@ -28,7 +28,8 @@
       --bg:            #FAF3E8;
       --card:          #ffffff;
       --text:          #2D1A08;
-      --muted:         #9B7558;
+      /* 補足の文字は白い背景でも読める濃さに（以前の #9B7558 は薄すぎた） */
+      --muted:         #7A573B;
       --border:        #E8D0A8;
       --radius:        16px;
       --radius-lg:     24px;
@@ -232,7 +233,7 @@
     .sum-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .sum-item { min-width: 0; }
     .sum-item + .sum-item { border-left: 1px solid var(--border); padding-left: 10px; }
-    .sum-label { font-size: .72rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; white-space: nowrap; }
+    .sum-label { font-size: .78rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; white-space: nowrap; }
     .sum-value { font-size: clamp(.95rem, 4.5vw, 1.25rem); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sum-expense { color: var(--text); }
     .sum-balance { color: var(--primary); }
@@ -241,7 +242,7 @@
     .sum-bar { height: 100%; width: 0; border-radius: 99px; background: var(--grad-primary); transition: width .5s ease; }
     .sum-bar.warn { background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%); }
     .sum-bar.over { background: linear-gradient(90deg, var(--danger) 0%, #f97316 100%); }
-    .sum-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 6px; font-size: .75rem; color: var(--muted); font-weight: 600; }
+    .sum-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 6px; font-size: .82rem; color: var(--muted); font-weight: 600; }
     #daily-allowance { color: var(--text); font-weight: 700; text-align: right; }
 
     /* 記録欄のカテゴリボタン */
@@ -275,7 +276,7 @@
       .user-setting-row .save-btn { width: 100%; margin-top: 4px; }
 
       /* タブテキストを短く */
-      .tab-btn { font-size: .75rem; padding: 8px 2px; }
+      .tab-btn { font-size: .8rem; padding: 10px 2px; }
 
       /* サマリーカードを横並び維持（3枚）*/
       .summary-cards { grid-template-columns: repeat(3, 1fr); }
@@ -313,14 +314,14 @@
       width: 0; height: 2px; background: var(--grad-primary); border-radius: 99px;
       transition: width .25s ease;
     }
-    .tab-btn.active { background: rgba(139,82,40,.08); color: var(--primary); font-weight: 700; }
+    .tab-btn.active { background: rgba(139,82,40,.12); color: var(--primary); font-weight: 700; }
     .tab-btn.active::before { width: 60%; }
 
     /* 入力フォーム */
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .form-full { grid-column: 1 / -1; }
     .form-row { display: flex; flex-direction: column; gap: 5px; }
-    label { font-size: .78rem; color: var(--muted); font-weight: 500; }
+    label { font-size: .82rem; color: var(--muted); font-weight: 600; }
     input, select {
       padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px;
       font-size: .95rem; background: var(--bg); color: var(--text);
@@ -377,9 +378,38 @@
     .tx-list { overflow-x: hidden; }
     .tx-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 11px 4px; border-bottom: 1px solid var(--border);
-      transition: background .15s;
+      padding: 12px 6px; border-bottom: 1px solid var(--border);
+      transition: background .15s; cursor: pointer; border-radius: 8px;
     }
+    .tx-item:active { background: var(--bg); }
+    .tx-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+    /* 日付ごとのまとまり */
+    .tx-day { margin-top: 14px; }
+    .tx-day-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 4px 6px 6px; border-bottom: 2px solid var(--border);
+      font-size: .85rem; font-weight: 700; color: var(--muted);
+    }
+    .tx-day-total { color: var(--text); }
+    .tx-day .tx-item:last-child { border-bottom: none; }
+    .tx-title { font-size: .98rem; font-weight: 600; overflow-wrap: anywhere; color: var(--text); }
+    .tx-title-icon { margin-right: 4px; }
+    .tx-chev { color: var(--muted); font-size: 1.3rem; line-height: 1; margin-left: 2px; }
+    /* 編集画面の中の削除ボタン（押し間違えにくいよう、保存と離して控えめに） */
+    .danger-outline-btn {
+      width: 100%; margin-top: 18px; padding: 11px; border-radius: 12px;
+      background: none; border: 1.5px solid var(--danger); color: var(--danger);
+      font-size: .92rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    /* 画面下の短いお知らせ */
+    .app-toast {
+      position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%); z-index: 300; max-width: calc(100% - 32px);
+      background: var(--text); color: var(--card); padding: 11px 20px; border-radius: 99px;
+      font-size: .92rem; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.3);
+      animation: toastIn .25s ease; text-align: center;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
     /* スマホでは一覧の中だけスクロールさせず、画面ごと流れるようにする */
     @media (max-width: 640px) {
       .tx-list { max-height: none; overflow-y: visible; }
@@ -394,13 +424,13 @@
       padding: 2px 8px; font-weight: 600; width: fit-content; margin-bottom: 1px;
     }
     .tx-note { font-size: .9rem; font-weight: 500; overflow-wrap: anywhere; }
-    .tx-meta { font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: .8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* 誰が記録したかの色（夫婦で色を分ける） */
     .who-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
     .who-dot.user1 { background: #4F86B8; }
     .who-dot.user2 { background: #D0708C; }
     .tx-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-    .tx-amount { font-weight: 700; font-size: 1rem; text-align: right; margin-right: 4px; white-space: nowrap; }
+    .tx-amount { font-weight: 800; font-size: 1.05rem; text-align: right; margin-right: 2px; white-space: nowrap; }
     .tx-amount.income  { color: var(--success); }
     .tx-amount.expense { color: var(--text); }
     .del-btn {
@@ -415,12 +445,17 @@
     .edit-btn:hover { background: rgba(139,82,40,.1); color: var(--primary); }
 
     /* 予算バー */
-    .budget-list { display: flex; flex-direction: column; gap: 14px; }
+    .budget-list { display: flex; flex-direction: column; gap: 18px; }
     .budget-row { display: flex; flex-direction: column; gap: 6px; }
-    .budget-labels { display: flex; justify-content: space-between; font-size: .83rem; align-items: center; }
-    .budget-cat { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-    .cat-icon { font-size: .95rem; }
-    .budget-amounts { font-size: .8rem; color: var(--muted); }
+    .budget-labels { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .budget-cat { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: .95rem; white-space: nowrap; }
+    .cat-icon { font-size: 1rem; }
+    .budget-remain { font-size: 1rem; font-weight: 800; white-space: nowrap; color: var(--text); }
+    .budget-remain.over { color: var(--danger); }
+    .budget-remain.none { font-size: .82rem; font-weight: 600; color: var(--muted); }
+    .budget-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .budget-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .budget-amounts { font-size: .82rem; color: var(--muted); white-space: nowrap; }
     .budget-bar-bg {
       background: var(--bg); border-radius: 99px; height: 9px; overflow: hidden;
       box-shadow: inset 0 1px 2px rgba(0,0,0,.06);
@@ -527,7 +562,7 @@
       background: rgba(139,82,40,.06); border-radius: 10px 10px 0 0;
       padding: 7px 0; margin-bottom: 0;
     }
-    .cal-header span { text-align: center; font-size: .73rem; font-weight: 700; color: var(--muted); }
+    .cal-header span { text-align: center; font-size: .78rem; font-weight: 700; color: var(--muted); }
     .cal-grid {
       display: grid; grid-template-columns: repeat(7, 1fr);
       border: 1.5px solid var(--border); border-top: none;
@@ -556,7 +591,7 @@
     .cal-cell.cal-under { background: rgba(16,185,129,.14); }
     .cal-cell.cal-over  { background: rgba(239,68,68,.13); }
     .cal-cell.cal-under.today, .cal-cell.cal-over.today { box-shadow: inset 0 0 0 2px var(--primary); }
-    .cal-legend { margin-top: 10px; font-size: .75rem; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+    .cal-legend { margin-top: 10px; font-size: .8rem; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
     /* 日次サマリーパネル */
     .day-summary-panel { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
     .day-summary-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -597,6 +632,8 @@
       .cat-chip:hover  { border-color: var(--primary-light); color: var(--primary-light); }
       .edit-btn:hover  { color: var(--primary-light); }
       .sum-balance:not(.minus) { color: var(--primary-light); }
+      .tx-item:focus-visible { outline-color: var(--primary-light); }
+      .tab-btn.active  { background: rgba(196,144,96,.16); }
     }
   </style>
 </head>
@@ -752,7 +789,7 @@
     </div>
     <div class="card" style="margin-bottom:16px">
       <div class="section-title">💾 データのバックアップ</div>
-      <p style="font-size:.83rem;color:var(--muted);margin-bottom:12px;line-height:1.6">iPhoneでPWAインストール後にデータが消えた場合は、Safariでアプリを開いて設定→連携コードをコピーし、PWAで連携コードを設定すると復元できます。連携が未設定の場合はJSONエクスポートで事前にバックアップをお勧めします。</p>
+      <p style="font-size:.83rem;color:var(--muted);margin-bottom:12px;line-height:1.6">記録はこのスマホの中に保存されています。Chromeの「閲覧データの削除」などで消えることがあるので、同期をつないでおくか、ときどき「JSONエクスポート」で控えを取っておくと安心です。控えにはPINや連携コードは入りません。</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="save-btn" onclick="exportData()">📤 JSONエクスポート</button>
         <label class="save-btn" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px">📥 JSONインポート<input type="file" style="display:none" onchange="importData(event)" /></label>
@@ -833,6 +870,7 @@
         </div>
       </div>
       <button class="submit-btn" onclick="saveEditTx()">保存</button>
+      <button class="danger-outline-btn" onclick="deleteEditingTx()">🗑 この記録を削除</button>
     </div>
   </div>
 </div>
@@ -883,7 +921,7 @@ const DEFAULT_PIN = '1234';
 // "2026-07-10" → "7/10（金）" の表示用フォーマット
 function fmtDateJP(ds) {
   const d = new Date(ds + 'T00:00:00');
-  if (isNaN(d)) return ds;
+  if (isNaN(d)) return escHtml(ds);
   const DAY = ['日','月','火','水','木','金','土'];
   return `${d.getMonth()+1}/${d.getDate()}（${DAY[d.getDay()]}）`;
 }
@@ -929,7 +967,48 @@ function normalizeData(d) {
   if (!d.weekBudgetOverrides || typeof d.weekBudgetOverrides !== 'object') d.weekBudgetOverrides = {};
   if (!('customWeekStarts' in d)) d.customWeekStarts = null;
   if (!d.fieldTs || typeof d.fieldTs !== 'object') d.fieldTs = {};
+  sanitizeShapes(d);
   return d;
+}
+
+// 同期や取り込みで届いたデータの「形」をそろえる（記録は1件も捨てない）
+// 金額は数、名前やメモは文字にそろえて、画面に出す時に細工が動かないようにする
+function toNum(v) {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+function sanitizeShapes(d) {
+  d.transactions = d.transactions.filter(t => t && typeof t === 'object' && !Array.isArray(t));
+  d.transactions.forEach(t => {
+    // 番号（id）はさわらない（形を変えると、同期で別の記録と取り違えるおそれがあるため）
+    if (typeof t.amount !== 'number' || !Number.isFinite(t.amount)) t.amount = toNum(t.amount);
+    ['date', 'category', 'note', 'user', 'type'].forEach(k => {
+      if (t[k] != null && typeof t[k] !== 'string') t[k] = String(t[k]);
+    });
+  });
+  const numMap = obj => {
+    Object.keys(obj).forEach(k => {
+      if (typeof obj[k] !== 'number' || !Number.isFinite(obj[k])) obj[k] = toNum(obj[k]);
+    });
+  };
+  Object.keys(d.budgets).forEach(k => {
+    if (!d.budgets[k] || typeof d.budgets[k] !== 'object' || Array.isArray(d.budgets[k])) d.budgets[k] = {};
+    numMap(d.budgets[k]);
+  });
+  Object.keys(d.weekBudgetOverrides).forEach(k => {
+    const o = d.weekBudgetOverrides[k];
+    if (!o || typeof o !== 'object' || Array.isArray(o)) d.weekBudgetOverrides[k] = {};
+    numMap(d.weekBudgetOverrides[k]);
+  });
+  d.categories.expense = d.categories.expense.map(c => String(c));
+  d.categories.income  = d.categories.income.map(c => String(c));
+  Object.keys(d.catIcons).forEach(k => { if (typeof d.catIcons[k] !== 'string') d.catIcons[k] = String(d.catIcons[k] ?? ''); });
+  if (d.customWeekStarts != null) {
+    d.customWeekStarts = Array.isArray(d.customWeekStarts)
+      ? d.customWeekStarts.map(Number).filter(Number.isFinite)
+      : null;
+  }
 }
 function getData() {
   let d = null;
@@ -1243,9 +1322,10 @@ function renderTxList(txs, data) {
     return;
   }
   const cats = [...new Set(txs.map(t => t.category))];
+  // ボタンの処理には値を直接書き込まず、data-* 属性で渡す（細工された名前で処理が動かないように）
   const chipsHtml = `<div class="cat-filter-chips">
-    <button class="cat-chip ${!selectedCatFilter ? 'active' : ''}" onclick="setCatFilter(null)">すべて</button>
-    ${cats.map(cat => `<button class="cat-chip ${selectedCatFilter === cat ? 'active' : ''}" onclick="setCatFilter('${escHtml(cat)}')">${escHtml(data.catIcons[cat] || CAT_ICONS[cat] || '')} ${escHtml(cat)}</button>`).join('')}
+    <button class="cat-chip ${!selectedCatFilter ? 'active' : ''}" data-cat-all="1">すべて</button>
+    ${cats.map(cat => `<button class="cat-chip ${selectedCatFilter === cat ? 'active' : ''}" data-cat-filter="${escHtml(cat)}">${escHtml(data.catIcons[cat] || CAT_ICONS[cat] || '')} ${escHtml(cat)}</button>`).join('')}
   </div>`;
   const filtered = selectedCatFilter ? txs.filter(t => t.category === selectedCatFilter) : txs;
   const sorted = [...filtered].sort((a,b) => new Date(b.date) - new Date(a.date));
@@ -1262,19 +1342,65 @@ function renderTxList(txs, data) {
       <span>${summaryLabel}</span>
       <span class="cat-filter-summary-amount" style="color:var(--text);font-weight:800">-¥${totalExp.toLocaleString()}</span>
     </div>`;
-  el.innerHTML = chipsHtml + summaryHtml + sorted.map(t => `
-    <div class="tx-item">
-      <div class="tx-left">
-        <span class="tx-cat-badge">${escHtml(data.catIcons[t.category] || CAT_ICONS[t.category] || '')}${escHtml(t.category)}</span>
-        <span class="tx-note">${escHtml(t.note || '（メモなし）')}</span>
-        <span class="tx-meta">${fmtDateJP(t.date)} · <span class="who-dot ${t.user === 'user2' ? 'user2' : 'user1'}"></span>${escHtml(data.users[t.user]?.name || t.user)}</span>
+  // 日付ごとにまとめ、見出しにその日の合計を出す
+  const groups = [];
+  sorted.forEach(t => {
+    const last = groups[groups.length - 1];
+    if (last && last.date === t.date) last.items.push(t);
+    else groups.push({ date: t.date, items: [t] });
+  });
+  const todayDs = todayStr();
+  const rowHtml = t => {
+    const icon = escHtml(data.catIcons[t.category] || CAT_ICONS[t.category] || '');
+    const title = t.note ? escHtml(t.note) : escHtml(t.category);
+    const sub = t.note ? `${icon} ${escHtml(t.category)} · ` : '';
+    return `
+      <div class="tx-item" data-tx-id="${escHtml(JSON.stringify(t.id))}" role="button" tabindex="0" aria-label="${escHtml((t.note || t.category) + ' ' + toNum(t.amount).toLocaleString() + '円 を編集')}">
+        <div class="tx-left">
+          <span class="tx-title">${t.note ? '' : `<span class="tx-title-icon">${icon}</span>`}${title}</span>
+          <span class="tx-meta">${sub}<span class="who-dot ${t.user === 'user2' ? 'user2' : 'user1'}"></span>${escHtml(data.users[t.user]?.name || t.user)}</span>
+        </div>
+        <div class="tx-right">
+          <span class="tx-amount expense">-¥${toNum(t.amount).toLocaleString()}</span>
+          <span class="tx-chev" aria-hidden="true">›</span>
+        </div>
+      </div>`;
+  };
+  el.innerHTML = chipsHtml + summaryHtml + groups.map(g => {
+    // 合計は上の「○件の合計」と同じく支出（expense）だけを足す
+    const dayTotal = g.items.filter(t => t.type === 'expense').reduce((s, t) => s + toNum(t.amount), 0);
+    return `
+    <div class="tx-day">
+      <div class="tx-day-head">
+        <span>${g.date === todayDs ? '今日 ' : ''}${fmtDateJP(g.date)}</span>
+        <span class="tx-day-total">-¥${dayTotal.toLocaleString()}</span>
       </div>
-      <div class="tx-right">
-        <span class="tx-amount expense">-¥${t.amount.toLocaleString()}</span>
-        <button class="edit-btn" onclick="openEditTxModal('${escHtml(t.id)}')" title="編集" aria-label="編集"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
-        <button class="del-btn" onclick="deleteTx('${escHtml(t.id)}')" title="削除">✕</button>
-      </div>
-    </div>`).join('');
+      ${g.items.map(rowHtml).join('')}
+    </div>`;
+  }).join('');
+}
+
+// 取引一覧のタップ：絞り込みボタンと、行（編集画面を開く）
+(() => {
+  const list = document.getElementById('tx-list');
+  if (!list) return;
+  list.addEventListener('click', e => {
+    const chip = e.target.closest('[data-cat-all], [data-cat-filter]');
+    if (chip) { setCatFilter(chip.hasAttribute('data-cat-all') ? null : chip.getAttribute('data-cat-filter')); return; }
+    const row = e.target.closest('[data-tx-id]');
+    if (row) openEditTxModal(rowTxId(row));
+  });
+  list.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const row = e.target.closest('[data-tx-id]');
+    if (row) { e.preventDefault(); openEditTxModal(rowTxId(row)); }
+  });
+})();
+
+// 行に書いた番号を、保存されている形そのまま（数 or 文字、改行なども含めて）に戻す
+// （行には JSON の形で書いておくので、数の 123 と文字の "123" も取り違えない）
+function rowTxId(row) {
+  try { return JSON.parse(row.getAttribute('data-tx-id')); } catch (e) { return null; }
 }
 
 function renderBudget(txs, data) {
@@ -1299,28 +1425,38 @@ function renderBudget(txs, data) {
     const spent  = expTxs.filter(t => t.category === cat).reduce((s,t) => s + t.amount, 0);
     const pct    = budget > 0 ? Math.min(spent / budget * 100, 100) : 0;
     const rawPct = budget > 0 ? Math.round(spent / budget * 100) : 0;
-    const cls    = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
-    const pctCls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'ok';
+    // 色は上のまとめと同じ基準：予算を1円でも超えたら赤、8割以上で黄色（ちょうど使い切りは黄色）
+    const isOver = budget > 0 && spent > budget;
+    const isWarn = !isOver && budget > 0 && spent >= budget * 0.8;
+    const cls    = isOver ? 'over' : isWarn ? 'warn' : '';
+    const pctCls = isOver ? 'over' : isWarn ? 'warn' : 'ok';
     const remain = budget - spent;
-    const paceOver = isThisMonth && budget > 0 && rawPct < 100 && spent > budget * elapsedRatio;
-    const remainText = budget > 0
-      ? ((remain >= 0 ? '残 ¥' : '超過 ¥') + Math.abs(remain).toLocaleString())
-      : '';
-    const remainColor = remain < 0 ? 'color:var(--danger)' : 'color:var(--muted)';
+    // ペース超過は色（8割で黄色）とは別に判定する（使いすぎの時ほど出るように）
+    const paceOver = isThisMonth && budget > 0 && spent < budget && spent > budget * elapsedRatio;
+    // 1段目：カテゴリ名と「あといくら」（一番知りたい数字を大きく）
+    const remainHtml = budget > 0
+      ? (remain >= 0
+          ? `<span class="budget-remain">残り ¥${remain.toLocaleString()}</span>`
+          : `<span class="budget-remain over">¥${Math.abs(remain).toLocaleString()} 超過</span>`)
+      : `<span class="budget-remain none">予算なし</span>`;
+    // 2段目：使った額と予算、割合
     const amountText = budget > 0
       ? `¥${spent.toLocaleString()} / ¥${budget.toLocaleString()}`
-      : `¥${spent.toLocaleString()}（予算未設定）`;
+      : `使った額 ¥${spent.toLocaleString()}`;
+    const barWidth = isOver ? 100 : pct;
     return `<div class="budget-row">
       <div class="budget-labels">
         <span class="budget-cat"><span class="cat-icon">${escHtml(data.catIcons[cat]||CAT_ICONS[cat]||'')}</span>${escHtml(cat)}</span>
-        <span style="display:flex;align-items:center;gap:6px">
-          <span class="budget-amounts">${amountText}</span>
-          ${paceOver ? '<span class="budget-pct warn">⚠️ ペース超過</span>' : ''}
+        ${remainHtml}
+      </div>
+      <div class="budget-bar-bg"><div class="budget-bar ${cls}" style="width:${barWidth}%"></div></div>
+      <div class="budget-sub">
+        <span class="budget-amounts">${amountText}</span>
+        <span class="budget-badges">
+          ${paceOver ? '<span class="budget-pct warn">ペース超過</span>' : ''}
           ${budget > 0 ? `<span class="budget-pct ${pctCls}">${rawPct}%</span>` : ''}
         </span>
       </div>
-      <div class="budget-bar-bg"><div class="budget-bar ${cls}" style="width:${pct}%"></div></div>
-      ${budget > 0 ? `<div style="font-size:.78rem;${remainColor};text-align:right">${remainText}</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -1358,16 +1494,32 @@ function addTransaction() {
   document.getElementById('tx-note').value   = '';
   renderAll();
   schedulePush();
+  // ちゃんと入ったことを、その場で知らせる（今日以外の日付なら日付も添える）
+  const dayText = date === todayStr() ? '' : `${fmtDateJP(date)}に `;
+  showToast(`✓ ${dayText}${category} ¥${amount.toLocaleString()} を記録しました`);
 }
 
 function deleteTx(id) {
-  if (!confirm('この取引を削除しますか？')) return;
   const data = getData();
-  data.transactions = data.transactions.filter(t => t.id !== id);
-  if (!data.deletedIds.includes(id)) data.deletedIds.push(id);
+  const tx = data.transactions.find(t => t.id === id);
+  if (!tx) return false;
+  if (!confirm(`この記録を削除しますか？\n${fmtDateJP(tx.date)} ${tx.note || tx.category} ¥${toNum(tx.amount).toLocaleString()}`)) return false;
+  const realId = tx.id; // 保存されている型のまま使う（数の番号と文字の番号を取り違えない）
+  data.transactions = data.transactions.filter(t => t.id !== realId);
+  if (!data.deletedIds.includes(realId)) data.deletedIds.push(realId);
   if (data.deletedIds.length > 500) data.deletedIds = data.deletedIds.slice(-500);
   saveData(data); renderAll();
   schedulePush();
+  return true;
+}
+
+function deleteEditingTx() {
+  if (editingTxId == null) return;
+  if (deleteTx(editingTxId)) {
+    closeModal('editTxModal');
+    editingTxId = null;
+    showToast('削除しました');
+  }
 }
 
 function saveBudgets() {
@@ -1688,8 +1840,11 @@ function renderWeeklyBreakdown() {
       .reduce((s, t) => s + t.amount, 0);
     const pct    = wBudget > 0 ? Math.min(spent / wBudget * 100, 100) : 0;
     const rawPct = wBudget > 0 ? Math.round(spent / wBudget * 100) : 0;
-    const cls    = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : '';
-    const pctCls = pct >= 100 ? 'over' : pct >= 80 ? 'warn' : 'ok';
+    // 上のまとめ・カテゴリ別と同じ基準（1円でも超えたら赤、8割以上で黄色）
+    const wOver  = wBudget > 0 && spent > wBudget;
+    const wWarn  = !wOver && wBudget > 0 && spent >= wBudget * 0.8;
+    const cls    = wOver ? 'over' : wWarn ? 'warn' : '';
+    const pctCls = wOver ? 'over' : wWarn ? 'warn' : 'ok';
     const remain = wBudget - spent;
     return `<div style="border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--card)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -1760,7 +1915,7 @@ function openEditTxModal(id) {
   const data = getData();
   const tx   = data.transactions.find(t => t.id === id);
   if (!tx) return;
-  editingTxId = id;
+  editingTxId = tx.id;
   const catSel = document.getElementById('edit-tx-category');
   catSel.innerHTML = data.categories.expense.map(c => `<option value="${escHtml(c)}">${escHtml(data.catIcons[c] || CAT_ICONS[c] || '')} ${escHtml(c)}</option>`).join('');
   document.getElementById('edit-tx-date').value   = tx.date;
@@ -1778,7 +1933,7 @@ function openEditTxModal(id) {
 }
 
 function saveEditTx() {
-  if (!editingTxId) return;
+  if (editingTxId == null) return;
   const date     = document.getElementById('edit-tx-date').value;
   const amount   = parseInt(document.getElementById('edit-tx-amount').value);
   const category = document.getElementById('edit-tx-category').value;
@@ -2099,20 +2254,26 @@ function mergeRemoteData(remote) {
   return canonicalPayload(syncPayload(merged)) !== before;
 }
 
-function setupSyncFromHash() {
-  const hash = location.hash;
-  if (!hash.startsWith('#sync=')) return;
-  const code = decodeURIComponent(hash.slice(6));
-  const parts = code.split('|');
-  if (parts.length === 2 && parts[0] && parts[1]) {
-    saveSyncConfig({ gistId: parts[0], token: parts[1] });
+// 以前あった「#sync=連携コード」付きのリンクで自動連携する機能は、
+// 他人の用意したリンクで同期先をすり替えられるため廃止した。
+// そういうリンクで開かれても設定は変えず、アドレス欄から連携コードを消すだけにする。
+function stripSyncHash() {
+  if (location.hash.startsWith('#sync=')) {
     history.replaceState(null, '', location.pathname + location.search);
-    const toast = document.createElement('div');
-    toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#5C8840;color:#fff;padding:10px 20px;border-radius:99px;font-size:.9rem;font-weight:600;z-index:200;box-shadow:0 4px 12px rgba(0,0,0,.25);animation:fadeUp .3s ease';
-    toast.textContent = '✅ データ同期の設定が完了しました';
-    document.body.appendChild(toast);
-    setTimeout(() => toast.remove(), 4000);
   }
+}
+
+// 画面下に短いお知らせを出す（文字は textContent で入れる）
+function showToast(text) {
+  const old = document.getElementById('app-toast');
+  if (old) old.remove();
+  const toast = document.createElement('div');
+  toast.id = 'app-toast';
+  toast.className = 'app-toast';
+  toast.setAttribute('role', 'status');
+  toast.textContent = text;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2600);
 }
 
 function renderSyncSettings() {
@@ -2139,13 +2300,20 @@ function renderSyncSettings() {
         <button class="submit-btn" onclick="manualSync()" style="flex:1">🔄 今すぐ同期</button>
         <button class="submit-btn" onclick="disconnectSync()" style="flex:0 0 auto;width:auto;padding:12px 16px;background:none;color:var(--danger);border:1.5px solid var(--danger);box-shadow:none">解除</button>
       </div>
-      <button onclick="updateTokenOnly()" style="margin-top:10px;background:none;border:none;color:var(--muted);font-size:.85rem;text-decoration:underline;cursor:pointer;padding:4px 0">🔑 トークンだけ更新する（Gist IDはそのまま）</button>`;
+      <button onclick="toggleTokenForm()" style="margin-top:10px;background:none;border:none;color:var(--muted);font-size:.85rem;text-decoration:underline;cursor:pointer;padding:4px 0">🔑 トークンだけ更新する（Gist IDはそのまま）</button>
+      <div id="token-update-form" style="display:none;margin-top:8px">
+        <div class="form-row" style="margin-bottom:8px">
+          <label>新しいGitHubトークン（ghp_ で始まる文字列）</label>
+          <input type="password" id="token-update-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに貼り付け" style="font-family:monospace;font-size:.8rem" />
+        </div>
+        <button class="save-btn" onclick="updateTokenOnly()">更新する</button>
+      </div>`;
   } else {
     el.innerHTML = `
       <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px;line-height:1.6">同期が未設定です。<br>配偶者のデバイスに表示された連携コードを入力すると、取引・予算データを共有できます。</p>
       <div class="form-row" style="margin-bottom:10px">
         <label>連携コード</label>
-        <input type="text" id="sync-code-input" placeholder="連携コードを貼り付け" style="font-family:monospace;font-size:.8rem" />
+        <input type="password" id="sync-code-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="連携コードを貼り付け" style="font-family:monospace;font-size:.8rem" />
       </div>
       <div id="sync-setup-msg" class="msg-area" style="margin-bottom:8px"></div>
       <button class="submit-btn" onclick="setupSync()">連携する</button>`;
@@ -2182,12 +2350,19 @@ async function setupSync() {
   renderSyncSettings();
 }
 
+function toggleTokenForm() {
+  const f = document.getElementById('token-update-form');
+  if (!f) return;
+  f.style.display = f.style.display === 'none' ? '' : 'none';
+  if (f.style.display === '') document.getElementById('token-update-input')?.focus();
+}
+
 async function updateTokenOnly() {
   const cfg = getSyncConfig();
   if (!cfg.gistId) { alert('Gist IDが設定されていません。先に連携コードで設定してください。'); return; }
-  const newToken = prompt('新しいGitHubトークンを貼り付けてください\n（ghp_ で始まる文字列）\n\nGist IDはそのまま保持されます。');
-  if (newToken === null) return;
-  const trimmed = newToken.trim();
+  // 画面に文字が出ない入力欄から受け取る（以前の prompt() は文字がそのまま見えていた）
+  const inp = document.getElementById('token-update-input');
+  const trimmed = (inp?.value || '').trim();
   if (!trimmed) { alert('トークンが空です'); return; }
   saveSyncConfig({ gistId: cfg.gistId, token: trimmed });
   const res = await syncAndRender();
@@ -2214,7 +2389,8 @@ async function manualSync() {
 // ===== エクスポート / インポート =====
 function exportData() {
   const data = getData();
-  const json = JSON.stringify(data, null, 2);
+  // バックアップには記録と予算・カテゴリだけを入れる（ユーザー名・PINの情報は入れない）
+  const json = JSON.stringify(syncPayload(data), null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url  = URL.createObjectURL(blob);
   const a    = document.createElement('a');
@@ -2223,6 +2399,23 @@ function exportData() {
   a.download = `kakeibo-${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.json`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+// バックアップの1件が「ふつうの記録」の形かどうか
+function isValidImportTx(t) {
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return false;
+  if (!((typeof t.id === 'string' && t.id.length > 0) || (typeof t.id === 'number' && Number.isFinite(t.id)))) return false;
+  // 実在する日付か（2026-02-31 や 2026-13-01 は不可）
+  if (typeof t.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(t.date)) return false;
+  const [yy, mm, dd] = t.date.split('-').map(Number);
+  const dt = new Date(yy, mm - 1, dd);
+  if (dt.getFullYear() !== yy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return false;
+  if (typeof t.amount !== 'number' || !Number.isFinite(t.amount) || t.amount < 0) return false;
+  if (typeof t.category !== 'string') return false;
+  if (t.note != null && typeof t.note !== 'string') return false;
+  if (t.user != null && typeof t.user !== 'string') return false;
+  if (t.type !== 'expense' && t.type !== 'income') return false;
+  return true;
 }
 
 function importData(event) {
@@ -2234,6 +2427,12 @@ function importData(event) {
       const imported = JSON.parse(e.target.result);
       if (!imported || typeof imported !== 'object' || !Array.isArray(imported.transactions)) {
         alert('有効なバックアップファイルではありません');
+        return;
+      }
+      // 形のおかしい記録が1件でもあれば、何も取り込まずに止める（細工されたファイル対策）
+      const badCount = imported.transactions.filter(t => !isValidImportTx(t)).length;
+      if (badCount > 0) {
+        alert(`このファイルには形のおかしい記録が ${badCount} 件あるため、取り込みを中止しました。\n（今のデータは何も変わっていません）`);
         return;
       }
       if (!confirm(`取引 ${imported.transactions.length} 件のデータをインポートします。\n現在のデータにマージされます。よろしいですか？`)) return;
@@ -2251,7 +2450,7 @@ function importData(event) {
   event.target.value = '';
 }
 
-setupSyncFromHash();
+stripSyncHash();
 restoreLastUser();
 
 // ===== PWA: サービスワーカー登録 =====
